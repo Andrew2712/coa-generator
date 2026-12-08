@@ -31,7 +31,6 @@ with st.container(border=True):
     st.markdown('<div class="coa-section-title"><span class="coa-upload-icon">▦</span>Upload source workbook</div>', unsafe_allow_html=True)
     st.markdown('<p class="coa-section-help">Choose an .xlsx file. The app will identify batches, extract their results, and prepare them for review.</p>', unsafe_allow_html=True)
     uploaded = upload_workbook()
-    st.caption("Shared product details apply to every detected batch. A quantity in a batch header, such as 123456 (24MT), is used for that batch; a shared total is never divided automatically.")
     if uploaded is not None:
         source_digest = hashlib.sha256(uploaded.getvalue()).hexdigest()
         if st.session_state.get("coa_source_digest") != source_digest:
