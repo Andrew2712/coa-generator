@@ -1,18 +1,24 @@
 import base64
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from io import BytesIO
 from pathlib import Path
 from xml.etree import ElementTree
 
 import streamlit as st
+from pypdf import PdfReader
+from pypdf.errors import PdfReadError
 from streamlit.errors import StreamlitSecretNotFoundError
 
 from src.exceptions import CoAError
+from src.services.template_service import normalize_equation_dashes
 
 FRACTURA_FONT_SETTING = "COA_FRACTURA_FONT_BASE64"
+TITLE_PATTERN = re.compile(r"\bCertificate\s+of\s+Analysis\b")
 
 
 class PdfConversionError(CoAError):
@@ -41,6 +47,32 @@ def convert_docx_to_pdf(docx_content: bytes, filename: str) -> bytes:
             except StreamlitSecretNotFoundError:
                 pass
     return _convert_docx_to_pdf(docx_content, filename, encoded_font)
+
+
+def pdf_title_fonts(pdf_content: bytes) -> set[str]:
+    """Return the PDF font names used for the certificate title text."""
+    fragments = []
+
+    def collect(text, _cm, _tm, font, _size):
+        name = str(font.get("/BaseFont", "")) if font else ""
+        fragments.append((text, re.sub(r"^[A-Z]{6}\+", "", name.lstrip("/"))))
+
+    try:
+        page = PdfReader(BytesIO(pdf_content)).pages[0]
+        page.extract_text(visitor_text=collect)
+    except (PdfReadError, IndexError):
+        return set()
+    title = TITLE_PATTERN.search("".join(text for text, _ in fragments))
+    if title is None:
+        return set()
+    fonts = set()
+    start = 0
+    for text, font in fragments:
+        end = start + len(text)
+        if text.strip() and font and start < title.end() and end > title.start():
+            fonts.add(font)
+        start = end
+    return fonts
 
 
 def _font_environment(workdir: Path, encoded_font: str):
@@ -84,7 +116,7 @@ def _convert_docx_to_pdf(docx_content: bytes, filename: str, encoded_font: str) 
     with tempfile.TemporaryDirectory(prefix="coa-pdf-") as temp_dir:
         workdir = Path(temp_dir)
         input_path = workdir / Path(filename).name
-        input_path.write_bytes(docx_content)
+        input_path.write_bytes(normalize_equation_dashes(docx_content))
         try:
             completed = subprocess.run(
                 [

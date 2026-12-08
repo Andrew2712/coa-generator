@@ -117,6 +117,28 @@ def _set_cell(cell, value):
         node.text = ""
 
 
+def normalize_equation_dashes(docx_content: bytes) -> bytes:
+    """Make dashes safe for PDF conversion, including in previously generated DOCX files."""
+    with ZipFile(BytesIO(docx_content)) as source:
+        root = etree.fromstring(source.read("word/document.xml"))
+        changed = False
+        for cell in root.xpath("./w:body/w:tbl[1]/w:tr/w:tc[.//m:t]", namespaces=NS):
+            text = "".join(cell.xpath(".//w:t/text() | .//m:t/text()", namespaces=NS)).strip()
+            if text == "-":
+                _set_cell(cell, text)
+                changed = True
+        if not changed:
+            return docx_content
+
+        output = BytesIO()
+        with ZipFile(output, "w", ZIP_DEFLATED) as target:
+            for name in source.namelist():
+                content = (etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+                           if name == "word/document.xml" else source.read(name))
+                target.writestr(name, content)
+    return output.getvalue()
+
+
 def _fill_template_xml(document_root, batch: BatchData):
     body = document_root.find("w:body", NS)
     paragraphs = body.xpath("./w:p", namespaces=NS)
