@@ -17,7 +17,7 @@ NS = {
 W = "{%s}" % NS["w"]
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 TITLE_FONT = "FracturaND-Bold"
-TABLE_HEADER_FONT = "Calibri"
+TABLE_HEADER_FONT = "Calibri Light"
 TABLE_HEADER_SIZE = "24"  # Word stores font sizes in half-points.
 MISSING_VALUE_DASH = "–"
 
