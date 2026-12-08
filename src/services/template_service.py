@@ -99,13 +99,19 @@ def _set_cell(cell, value):
     paragraphs = cell.xpath("./w:p", namespaces=NS)
     if not paragraphs:
         return
+    text = str(value) if value is not None and str(value).strip() else "-"
+    if text.strip() == "-":
+        # LibreOffice reads a lone equation hyphen as a minus with a missing operand.
+        for equation in cell.xpath("./w:p//m:oMathPara | ./w:p//m:oMath[not(ancestor::m:oMathPara)]", namespaces=NS):
+            equation.getparent().remove(equation)
+        text = "-"
     # Specification placeholders use Word equation text. Reuse their runs and formatting.
     nodes = cell.xpath("./w:p//w:t | ./w:p//m:t", namespaces=NS)
     if not nodes:
         run = etree.SubElement(paragraphs[0], W + "r")
         node = etree.SubElement(run, W + "t")
         nodes = [node]
-    nodes[0].text = str(value) if value is not None and str(value).strip() else "-"
+    nodes[0].text = text
     nodes[0].set(XML_SPACE, "preserve")
     for node in nodes[1:]:
         node.text = ""

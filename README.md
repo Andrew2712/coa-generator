@@ -68,6 +68,14 @@ The template is already installed at `assets/templates/original_template.docx`. 
 
 For PDF downloads on Windows, install LibreOffice and ensure `soffice.exe` is available on `PATH` (the app also checks the default `C:\Program Files\LibreOffice\program` location), then restart Streamlit. Streamlit Community Cloud installs LibreOffice from the root-level `packages.txt`; redeploy after adding or changing that file. DOCX downloads continue to work if LibreOffice is unavailable, and the PDF option reports the setup needed.
 
+For the Fractura title in a hosted Linux PDF, either install the font on the host or provide a licensed `FracturaND-Bold` `.ttf` or `.otf` through the app's private settings if its license allows server use. On Windows, copy the font bytes as Base64 to your clipboard with PowerShell:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\path\to\FracturaND-Bold.otf')) | Set-Clipboard
+```
+
+Add `COA_FRACTURA_FONT_BASE64 = "paste-the-base64-here"` as a top-level entry in **App settings → Secrets** on Streamlit Community Cloud, restart the app, and regenerate a PDF. The font is loaded into LibreOffice for the conversion. Check **Document Properties → Fonts** in the new PDF for Fractura. Keep the font file and Base64 value outside Git. For local Windows PDFs, install the font in Windows instead.
+
 ## Tests and sample output
 
 ```powershell
