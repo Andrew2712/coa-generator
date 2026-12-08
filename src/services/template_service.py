@@ -28,6 +28,15 @@ def _paragraph_text(paragraph):
     return "".join(node.text or "" for node in _text_nodes(paragraph))
 
 
+def _apply_title_font(paragraph):
+    fonts = paragraph.xpath(
+        "./w:pPr/w:rPr/w:rFonts | ./w:r[w:t]/w:rPr/w:rFonts", namespaces=NS
+    )
+    for font in fonts:
+        font.set(W + "ascii", TITLE_FONT)
+        font.set(W + "hAnsi", TITLE_FONT)
+
+
 def _replace_phrase(paragraph, old, new):
     nodes = _text_nodes(paragraph)
     full = "".join(node.text or "" for node in nodes)
@@ -145,12 +154,7 @@ def _fill_template_xml(document_root, batch: BatchData):
     for paragraph in paragraphs:
         text = _paragraph_text(paragraph)
         if text.strip() == "Certificate of Analysis":
-            fonts = paragraph.xpath(
-                "./w:pPr/w:rPr/w:rFonts | ./w:r[w:t]/w:rPr/w:rFonts", namespaces=NS
-            )
-            for font in fonts:
-                font.set(W + "ascii", TITLE_FONT)
-                font.set(W + "hAnsi", TITLE_FONT)
+            _apply_title_font(paragraph)
         elif "Batch Number:" in text:
             _replace_after_label(paragraph, "Batch Number:", batch.batch_number)
         elif "Production Date:" in text:
@@ -229,6 +233,7 @@ def _update_subtitle(document_xml: bytes, subtitle: str) -> bytes:
                 nodes[0].text = subtitle
                 for node in nodes[1:]:
                     node.text = ""
+                _apply_title_font(paragraph)
             return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 
