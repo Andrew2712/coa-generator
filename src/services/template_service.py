@@ -115,9 +115,15 @@ def _fill_template_xml(document_root, batch: BatchData):
         if "Batch Number:" in text:
             _replace_after_label(paragraph, "Batch Number:", batch.batch_number)
         elif "Production Date:" in text:
-            _replace_after_label(paragraph, "Production Date:", display_date(batch.production_date))
+            if batch.production_date:
+                _replace_after_label(paragraph, "Production Date:", display_date(batch.production_date))
+            else:
+                body.remove(paragraph)
         elif "Expiry Date:" in text:
-            _replace_after_label(paragraph, "Expiry Date:", display_date(batch.expiry_date))
+            if batch.expiry_date:
+                _replace_after_label(paragraph, "Expiry Date:", display_date(batch.expiry_date))
+            else:
+                body.remove(paragraph)
         elif "Quantity:" in text:
             _replace_after_label(paragraph, "Quantity:", format_quantity(batch.quantity_kg))
     tables = body.xpath("./w:tbl", namespaces=NS)

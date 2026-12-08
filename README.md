@@ -13,10 +13,13 @@ The reference DOCX is copied unchanged to `assets/templates/original_template.do
 - Ignores empty worksheets and resolves merged-cell values.
 - Finds table headings from labels, detects batch identifiers, and preserves leading zeros.
 - Extracts batch-specific measurements, quantities, dates when listed in the batch columns, and container numbers.
+- Supports shared workbook metadata with multiple batch columns; a quantity suffix on each batch header (for example `7778031126 (24MT)`) sets that certificate's quantity even when the sheet also shows a shared shipment total.
+- If production or expiry dates are absent, the review form warns the user but still allows generation. Any date the user does not provide is omitted from the certificate. Dates are never guessed.
 - Rejects missing per-batch quantities when a multi-batch workbook only provides one shared total.
 - Extracts property names and UOMs dynamically; converts `Min`/`Max` to `≥`/`≤` and preserves ranges and explicit symbols.
 - Offers a review screen before generation, including editable product, subtitle, dates, quantity, container number, and measurements.
-- Produces individual DOCX files and a ZIP for multiple certificates.
+- Produces individual DOCX and PDF download options, plus a ZIP of DOCX files for multiple certificates.
+- Converts the generated DOCX to PDF with LibreOffice so the approved Word template remains the source layout.
 - Keeps source references internally for each extracted measurement; those references are not added to certificates.
 
 ## Requirements
@@ -24,6 +27,7 @@ The reference DOCX is copied unchanged to `assets/templates/original_template.do
 - Windows 10/11 (or another Python-capable platform)
 - Python 3.11 or newer
 - Microsoft Word or another DOCX reader for opening output
+- LibreOffice for PDF downloads (Streamlit Community Cloud installs it from `packages.txt`)
 
 ## Install and run on Windows
 
@@ -58,7 +62,9 @@ If PowerShell blocks activation, use the venv executable directly:
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-The template is already installed at `assets/templates/original_template.docx`. Keep that file in place. Upload an `.xlsx`, review each extracted batch, then select **Generate certificates** and use the download buttons.
+The template is already installed at `assets/templates/original_template.docx`. Keep that file in place. Upload an `.xlsx`, review each extracted batch, then select **Generate certificates** and use the DOCX or PDF download buttons. The app keeps the workflow inside one main container; the download buttons are green.
+
+For PDF downloads on Windows, install LibreOffice and ensure `soffice.exe` is available on `PATH` (the app also checks the default `C:\Program Files\LibreOffice\program` location), then restart Streamlit. Streamlit Community Cloud installs LibreOffice from the root-level `packages.txt`; redeploy after adding or changing that file. DOCX downloads continue to work if LibreOffice is unavailable, and the PDF option reports the setup needed.
 
 ## Tests and sample output
 
@@ -78,12 +84,14 @@ python scripts\inspect_template.py
 ## Troubleshooting
 
 - **No batch identifier found:** Put a batch number in the batch column below a `BATCH NUMBER` heading. Identifiers must contain at least six digits. A quantity can be attached as `BatchID (10MT)` or `BatchID（10MT）`.
-- **Missing product, date, quantity, or container:** Use a recognizable label such as `PRODUCT NAME`, `PRODUCTION&EXPIRY DATE`, `QUANTITY`, or `CONTAINER NO`. The application stops when a required value is unavailable rather than inventing it.
-- **Multi-batch quantity error:** Provide a quantity in each batch header (for example `BatchID (10MT)`) or add per-batch values. A shared total is not distributed across batches.
+- **Missing product, quantity, or container:** Use a recognizable label such as `PRODUCT NAME`, `QUANTITY`, or `CONTAINER NO`. The application stops when a required value is unavailable rather than inventing it.
+- **Missing production/expiry dates:** Enter an available date in the review form as DD/MM/YYYY. Dates are optional; an omitted date line will not appear in the generated certificate.
+- **Multi-batch quantity:** Put each batch's own amount in its batch header (for example `BatchID (24MT)`). Shared totals are not divided across batches.
 - **Unexpected measurements:** Check that the analysis header row contains `ITEM` or `PROPERTY`, `SPECIFICATION`, and `BATCH NUMBER`; each batch column should contain its own measurement values.
 - **Template error:** Restore `assets/templates/original_template.docx` from the project copy. The application expects the existing four-column analysis table and its `Container No.` row.
 - **Import error:** Activate `.venv` and run `pip install -r requirements.txt` again.
 - **Port in use:** Start with `streamlit run app.py --server.port 8502`.
+- **PDF option is unavailable:** Install LibreOffice locally and restart Streamlit. For Streamlit Community Cloud, confirm `packages.txt` is present at the repository root and redeploy.
 
 ## Privacy and limitations
 

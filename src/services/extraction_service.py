@@ -20,9 +20,6 @@ def extract_workbook(file_bytes: bytes, subtitle_override: str | None = None):
             metadata = find_metadata(ws)
             product_raw, _ = require_metadata(metadata, "product")
             combined_dates = metadata.get("dates")
-            separate_dates = "production_date" in metadata and "expiry_date" in metadata
-            if not combined_dates and not separate_dates:
-                raise WorkbookValidationError("Could not find a combined production/expiry date or separate production and expiry date labels.")
             qty_raw = metadata.get("quantity", (None, None))[0]
             batch_ids = list(analysis)
             if not batch_ids:
@@ -43,13 +40,17 @@ def extract_workbook(file_bytes: bytes, subtitle_override: str | None = None):
                     raise WorkbookValidationError(f"Quantity is missing for batch {number}; add a quantity to its batch header or a shared quantity field.")
                 # A value in the batch column is batch-specific; otherwise the labeled metadata value is shared.
                 batch_col = ws[batch_cells[number][1]].column
+                production = expiry = None
                 if combined_dates:
                     date_value = _metadata_for_batch(ws, combined_dates, batch_col)
                     production, expiry = parse_date_range(date_value)
                 else:
-                    production_value = _metadata_for_batch(ws, metadata["production_date"], batch_col)
-                    expiry_value = _metadata_for_batch(ws, metadata["expiry_date"], batch_col)
-                    production, expiry = parse_date(production_value), parse_date(expiry_value)
+                    if "production_date" in metadata:
+                        production_value = _metadata_for_batch(ws, metadata["production_date"], batch_col)
+                        production = parse_date(production_value)
+                    if "expiry_date" in metadata:
+                        expiry_value = _metadata_for_batch(ws, metadata["expiry_date"], batch_col)
+                        expiry = parse_date(expiry_value)
                 items = [AnalysisItem(**item) for item in analysis[number]]
                 batches.append(BatchData(product=product, batch_number=number,
                     production_date=production, expiry_date=expiry,
