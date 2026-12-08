@@ -6,7 +6,7 @@ from src.exceptions import CoAError
 from src.services.certificate_generator import generate_all
 from src.services.extraction_service import extract_workbook
 from src.services.validation_service import validate_batches
-from src.ui.download import show_downloads
+from src.ui.download import show_bulk_download, show_downloads
 from src.ui.preview import review_batches
 from src.ui.theme import apply_theme
 from src.ui.upload import upload_workbook
@@ -48,14 +48,22 @@ with st.container(border=True):
                     f'<div class="coa-status"><span class="coa-status-dot"></span><div><div class="coa-status-title">Workbook validated</div><div class="coa-status-detail">Found {len(batches)} batch{"es" if len(batches) != 1 else ""} ready for review.</div></div></div>',
                     unsafe_allow_html=True,
                 )
+                generate_action, download_action = st.columns(2)
+                generate_clicked = generate_action.button(
+                    "Generate certificates", type="primary", use_container_width=True
+                )
+                # Draw downloads above review after generation uses the current edits.
+                downloads_section = st.container()
                 reviewed = review_batches(batches)
-                st.markdown('<div class="coa-section-title">Ready to generate?</div><p class="coa-section-help">Review the extracted batch details above, then create one certificate for each validated batch.</p>', unsafe_allow_html=True)
-                if st.button("Generate certificates", type="primary"):
+                if generate_clicked:
                     validate_batches(reviewed)
                     results = generate_all(reviewed, TEMPLATE_PATH)
                     st.session_state["coa_results"] = results
                 if st.session_state.get("coa_results"):
-                    show_downloads(st.session_state["coa_results"])
+                    with download_action:
+                        show_bulk_download(st.session_state["coa_results"])
+                    with downloads_section:
+                        show_downloads(st.session_state["coa_results"])
             except CoAError as exc:
                 st.error(str(exc))
             except Exception as exc:

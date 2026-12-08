@@ -55,6 +55,23 @@ def apply_theme():
         [data-testid="stFileUploaderDropzone"] { min-height: 120px; background: #F8FAFF; border: 1.5px dashed #A8BFEF; border-radius: 14px; transition: border-color .18s ease, background .18s ease; }
         [data-testid="stFileUploaderDropzone"]:hover { background: #F1F6FF; border-color: var(--coa-blue); }
         [data-testid="stFileUploaderDropzoneInstructions"] { color: #475569; }
+        /* Center the empty upload control, with the file limits below it. */
+        [data-testid="stFileUploaderDropzone"]:has(> [data-testid="stFileUploaderDropzoneInstructions"]) {
+            display: grid;
+            grid-template-rows: 1fr auto 1fr;
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: center;
+            gap: 0;
+        }
+        [data-testid="stFileUploaderDropzone"]:has(> [data-testid="stFileUploaderDropzoneInstructions"]) > :is(button, :has(> button)) {
+            grid-row: 2;
+        }
+        [data-testid="stFileUploaderDropzone"] > [data-testid="stFileUploaderDropzoneInstructions"] {
+            grid-row: 3;
+            align-self: start;
+            text-align: center;
+            padding-top: .25rem;
+        }
         [data-testid="stFileUploaderDropzone"] button { color: var(--coa-blue) !important; border-color: #B8CCF5 !important; border-radius: 9px !important; font-weight: 650 !important; }
 
         .coa-status {
@@ -99,8 +116,6 @@ def apply_theme():
         [data-testid="stDownloadButton"] button:focus-visible { outline: 3px solid #BBF7D0; outline-offset: 2px; }
         .coa-download-name { color: var(--coa-navy); font-weight: 700; font-size: .92rem; overflow-wrap: anywhere; }
         .coa-download-meta { color: var(--coa-muted); font-size: .78rem; margin-top: .2rem; }
-        .coa-zip-title { color: var(--coa-navy); font-weight: 750; font-size: .95rem; }
-        .coa-zip-help { color: var(--coa-muted); font-size: .8rem; margin-top: .2rem; }
 
         @media (max-width: 720px) {
             section.main > div.block-container { padding: 1.1rem 1rem 2.5rem; }

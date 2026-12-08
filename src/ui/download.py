@@ -4,6 +4,16 @@ from src.services.export_service import zip_certificates
 from src.services.pdf_service import PdfConversionError, convert_docx_to_pdf
 
 
+def show_bulk_download(results):
+    st.download_button(
+        "Download all as ZIP",
+        zip_certificates(results),
+        file_name="coa_certificates.zip",
+        mime="application/zip",
+        use_container_width=True,
+    )
+
+
 def show_downloads(results):
     st.subheader("Download certificates")
     for result in results:
@@ -25,9 +35,3 @@ def show_downloads(results):
                               help=str(exc))
             st.caption(str(exc))
         st.divider()
-    if len(results) > 1:
-        details, action = st.columns([3, 1])
-        details.markdown('<div class="coa-zip-title">⬇ Download complete batch set</div><div class="coa-zip-help">All generated certificates in one ZIP archive.</div>', unsafe_allow_html=True)
-        action.download_button("Download all as ZIP", zip_certificates(results),
-                               file_name="coa_certificates.zip", mime="application/zip",
-                               use_container_width=True)
