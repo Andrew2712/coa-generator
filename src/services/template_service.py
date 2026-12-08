@@ -19,6 +19,7 @@ XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 TITLE_FONT = "FracturaND-Bold"
 TABLE_HEADER_FONT = "Calibri"
 TABLE_HEADER_SIZE = "24"  # Word stores font sizes in half-points.
+MISSING_VALUE_DASH = "–"
 
 
 def _text_nodes(element):
@@ -29,15 +30,15 @@ def _paragraph_text(paragraph):
     return "".join(node.text or "" for node in _text_nodes(paragraph))
 
 
-def _set_heading_font(paragraph, face, size=None):
+def _set_heading_font(paragraph, face, size=None, *, bold=False):
     for style in paragraph.xpath("./w:pPr/w:rPr | ./w:r[w:t]/w:rPr", namespaces=NS):
         fonts = style.find("w:rFonts", NS)
         if fonts is not None:
             for attribute in ("ascii", "hAnsi"):
                 fonts.attrib.pop(W + attribute + "Theme", None)
                 fonts.set(W + attribute, face)
-        for bold in style.xpath("./w:b | ./w:bCs", namespaces=NS):
-            bold.set(W + "val", "0")
+        for weight in style.xpath("./w:b | ./w:bCs", namespaces=NS):
+            weight.set(W + "val", "1" if bold else "0")
         if size is not None:
             for tag in style.xpath("./w:sz | ./w:szCs", namespaces=NS):
                 tag.set(W + "val", size)
@@ -46,7 +47,7 @@ def _set_heading_font(paragraph, face, size=None):
 def _format_table_header(row):
     for cell in row.xpath("./w:tc", namespaces=NS):
         for paragraph in cell.xpath("./w:p", namespaces=NS):
-            _set_heading_font(paragraph, TABLE_HEADER_FONT, TABLE_HEADER_SIZE)
+            _set_heading_font(paragraph, TABLE_HEADER_FONT, TABLE_HEADER_SIZE, bold=True)
         # Leave enough room for the 12-point labels within the existing columns.
         properties = cell.find("w:tcPr", NS)
         if properties is None:
@@ -64,7 +65,7 @@ def _format_table_header(row):
             margin = margins.find(f"w:{side}", NS)
             if margin is None:
                 margin = etree.SubElement(margins, W + side)
-            margin.set(W + "w", "80")  # 4 points on each side.
+            margin.set(W + "w", "60")  # 3 points on each side.
             margin.set(W + "type", "dxa")
 
 
@@ -139,12 +140,12 @@ def _set_cell(cell, value):
     paragraphs = cell.xpath("./w:p", namespaces=NS)
     if not paragraphs:
         return
-    text = str(value) if value is not None and str(value).strip() else "-"
-    if text.strip() == "-":
-        # LibreOffice reads a lone equation hyphen as a minus with a missing operand.
+    text = str(value) if value is not None else ""
+    if text.strip() in ("", "-", MISSING_VALUE_DASH):
+        # Keep placeholder dashes out of equations so they render as plain text.
         for equation in cell.xpath("./w:p//m:oMathPara | ./w:p//m:oMath[not(ancestor::m:oMathPara)]", namespaces=NS):
             equation.getparent().remove(equation)
-        text = "-"
+        text = MISSING_VALUE_DASH
     # Specification placeholders use Word equation text. Reuse their runs and formatting.
     nodes = cell.xpath("./w:p//w:t | ./w:p//m:t", namespaces=NS)
     if not nodes:
@@ -164,7 +165,7 @@ def normalize_equation_dashes(docx_content: bytes) -> bytes:
         changed = False
         for cell in root.xpath("./w:body/w:tbl[1]/w:tr/w:tc[.//m:t]", namespaces=NS):
             text = "".join(cell.xpath(".//w:t/text() | .//m:t/text()", namespaces=NS)).strip()
-            if text == "-":
+            if text in ("-", MISSING_VALUE_DASH):
                 _set_cell(cell, text)
                 changed = True
         if not changed:

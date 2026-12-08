@@ -18,7 +18,7 @@ The reference DOCX is copied unchanged to `assets/templates/original_template.do
 - Rejects missing per-batch quantities when a multi-batch workbook only provides one shared total.
 - Extracts property names and UOMs dynamically; converts `Min`/`Max` to `≥`/`≤` and preserves ranges and explicit symbols.
 - Offers a review screen before generation, including editable product, subtitle, dates, quantity, container number, and measurements.
-- Displays a dash in the certificate for missing UOM, specification, or measurement values. The analysis table retains all four columns.
+- Displays an en dash (`–`) in the certificate for missing UOM, specification, or measurement values. The analysis table retains all four columns.
 - Produces individual DOCX downloads and a ZIP of generated DOCX files.
 - Keeps source references internally for each extracted measurement; those references are not added to certificates.
 
