@@ -17,7 +17,8 @@ NS = {
 W = "{%s}" % NS["w"]
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 TITLE_FONT = "FracturaND-Bold"
-TABLE_HEADER_SIZE = "18"  # Word stores font sizes in half-points.
+TABLE_HEADER_FONT = "Calibri"
+TABLE_HEADER_SIZE = "24"  # Word stores font sizes in half-points.
 
 
 def _text_nodes(element):
@@ -28,13 +29,43 @@ def _paragraph_text(paragraph):
     return "".join(node.text or "" for node in _text_nodes(paragraph))
 
 
-def _apply_title_font(paragraph):
-    fonts = paragraph.xpath(
-        "./w:pPr/w:rPr/w:rFonts | ./w:r[w:t]/w:rPr/w:rFonts", namespaces=NS
-    )
-    for font in fonts:
-        font.set(W + "ascii", TITLE_FONT)
-        font.set(W + "hAnsi", TITLE_FONT)
+def _set_heading_font(paragraph, face, size=None):
+    for style in paragraph.xpath("./w:pPr/w:rPr | ./w:r[w:t]/w:rPr", namespaces=NS):
+        fonts = style.find("w:rFonts", NS)
+        if fonts is not None:
+            for attribute in ("ascii", "hAnsi"):
+                fonts.attrib.pop(W + attribute + "Theme", None)
+                fonts.set(W + attribute, face)
+        for bold in style.xpath("./w:b | ./w:bCs", namespaces=NS):
+            bold.set(W + "val", "0")
+        if size is not None:
+            for tag in style.xpath("./w:sz | ./w:szCs", namespaces=NS):
+                tag.set(W + "val", size)
+
+
+def _format_table_header(row):
+    for cell in row.xpath("./w:tc", namespaces=NS):
+        for paragraph in cell.xpath("./w:p", namespaces=NS):
+            _set_heading_font(paragraph, TABLE_HEADER_FONT, TABLE_HEADER_SIZE)
+        # Leave enough room for the 12-point labels within the existing columns.
+        properties = cell.find("w:tcPr", NS)
+        if properties is None:
+            properties = etree.Element(W + "tcPr")
+            cell.insert(0, properties)
+        margins = properties.find("w:tcMar", NS)
+        if margins is None:
+            margins = etree.Element(W + "tcMar")
+            alignment = properties.find("w:vAlign", NS)
+            if alignment is None:
+                properties.append(margins)
+            else:
+                alignment.addprevious(margins)
+        for side in ("left", "right"):
+            margin = margins.find(f"w:{side}", NS)
+            if margin is None:
+                margin = etree.SubElement(margins, W + side)
+            margin.set(W + "w", "80")  # 4 points on each side.
+            margin.set(W + "type", "dxa")
 
 
 def _replace_phrase(paragraph, old, new):
@@ -154,7 +185,7 @@ def _fill_template_xml(document_root, batch: BatchData):
     for paragraph in paragraphs:
         text = _paragraph_text(paragraph)
         if text.strip() == "Certificate of Analysis":
-            _apply_title_font(paragraph)
+            _set_heading_font(paragraph, TITLE_FONT)
         elif "Batch Number:" in text:
             _replace_after_label(paragraph, "Batch Number:", batch.batch_number)
         elif "Production Date:" in text:
@@ -177,10 +208,7 @@ def _fill_template_xml(document_root, batch: BatchData):
     container_index = next((i for i, row in enumerate(rows) if "Container No" in "".join(row.xpath(".//w:t/text()", namespaces=NS))), None)
     if container_index is None or container_index < 2:
         raise TemplateError("Could not find the existing Container No. row in the Word template.")
-    # The original 12-point headers wrap in LibreOffice. Keep the column widths
-    # and use one size that fits both long labels with the observed PDF fonts.
-    for size in rows[0].xpath("./w:tc/w:p//w:rPr/*[self::w:sz or self::w:szCs]", namespaces=NS):
-        size.set(W + "val", TABLE_HEADER_SIZE)
+    _format_table_header(rows[0])
     first_data_row = 1
     existing_property_rows = rows[first_data_row:container_index]
     prototype = existing_property_rows[-1]
@@ -233,7 +261,7 @@ def _update_subtitle(document_xml: bytes, subtitle: str) -> bytes:
                 nodes[0].text = subtitle
                 for node in nodes[1:]:
                     node.text = ""
-                _apply_title_font(paragraph)
+                _set_heading_font(paragraph, TITLE_FONT)
             return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 
