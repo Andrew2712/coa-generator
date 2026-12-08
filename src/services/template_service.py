@@ -10,8 +10,12 @@ from src.utils.date_utils import display_date
 from src.utils.quantity_utils import format_quantity
 from src.utils.file_utils import safe_filename
 
-NS = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+NS = {
+    "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+    "m": "http://schemas.openxmlformats.org/officeDocument/2006/math",
+}
 W = "{%s}" % NS["w"]
+XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 
 
 def _text_nodes(element):
@@ -93,18 +97,16 @@ def _set_cell(cell, value):
     paragraphs = cell.xpath("./w:p", namespaces=NS)
     if not paragraphs:
         return
-    nodes = _text_nodes(paragraphs[0])
+    # Specification placeholders use Word equation text. Reuse their runs and formatting.
+    nodes = cell.xpath("./w:p//w:t | ./w:p//m:t", namespaces=NS)
     if not nodes:
         run = etree.SubElement(paragraphs[0], W + "r")
         node = etree.SubElement(run, W + "t")
         nodes = [node]
     nodes[0].text = str(value)
-    nodes[0].set(W + "space", "preserve")
+    nodes[0].set(XML_SPACE, "preserve")
     for node in nodes[1:]:
         node.text = ""
-    for paragraph in paragraphs[1:]:
-        for node in _text_nodes(paragraph):
-            node.text = ""
 
 
 def _fill_template_xml(document_root, batch: BatchData):
