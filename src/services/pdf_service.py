@@ -15,7 +15,7 @@ from pypdf.errors import PdfReadError
 from streamlit.errors import StreamlitSecretNotFoundError
 
 from src.exceptions import CoAError
-from src.services.template_service import normalize_equation_dashes
+from src.services.template_service import TITLE_FONT, normalize_equation_dashes
 
 FRACTURA_FONT_SETTING = "COA_FRACTURA_FONT_BASE64"
 TITLE_PATTERN = re.compile(r"\bCertificate\s+of\s+Analysis\b")
@@ -91,7 +91,7 @@ def _font_environment(workdir: Path, encoded_font: str):
 
     font_dir = workdir / "fonts"
     font_dir.mkdir()
-    (font_dir / f"FracturaND-Bold{extension}").write_bytes(font)
+    (font_dir / f"{TITLE_FONT}{extension}").write_bytes(font)
     config = ElementTree.Element("fontconfig")
     ElementTree.SubElement(config, "include").text = "/etc/fonts/fonts.conf"
     ElementTree.SubElement(config, "dir").text = str(font_dir)
