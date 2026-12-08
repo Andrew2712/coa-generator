@@ -29,7 +29,7 @@ def review_batches(batches):
             } for item in batch.analysis_items])
             edited = st.data_editor(frame, hide_index=True, use_container_width=True, disabled=["Property", "UOM", "Specification"], key=f"measurements-{i}")
             for item, value in zip(batch.analysis_items, edited["Measurement"].tolist()):
-                item.measurement = str(value)
+                item.measurement = "" if pd.isna(value) else str(value)
             reviewed.append(batch)
     return reviewed
 

@@ -65,6 +65,6 @@ def test_missing_batch_identifier_is_validated_even_if_measurement_is_numeric():
         extract_workbook(out.getvalue())
 
 
-def test_missing_measurement_is_rejected():
-    with pytest.raises(WorkbookValidationError, match="Measurement is missing"):
-        extract_workbook(_workbook("12345678(10MT)", "12345679(8MT)", 11, None))
+def test_missing_measurement_remains_blank_for_its_own_batch():
+    batches = extract_workbook(_workbook("12345678(10MT)", "12345679(8MT)", 11, None))
+    assert [batch.analysis_items[0].measurement for batch in batches] == ["11", ""]

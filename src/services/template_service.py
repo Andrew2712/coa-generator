@@ -16,6 +16,7 @@ NS = {
 }
 W = "{%s}" % NS["w"]
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
+TITLE_FONT = "FracturaND-Bold"
 
 
 def _text_nodes(element):
@@ -103,7 +104,7 @@ def _set_cell(cell, value):
         run = etree.SubElement(paragraphs[0], W + "r")
         node = etree.SubElement(run, W + "t")
         nodes = [node]
-    nodes[0].text = str(value)
+    nodes[0].text = str(value) if value is not None and str(value).strip() else "-"
     nodes[0].set(XML_SPACE, "preserve")
     for node in nodes[1:]:
         node.text = ""
@@ -114,7 +115,14 @@ def _fill_template_xml(document_root, batch: BatchData):
     paragraphs = body.xpath("./w:p", namespaces=NS)
     for paragraph in paragraphs:
         text = _paragraph_text(paragraph)
-        if "Batch Number:" in text:
+        if text.strip() == "Certificate of Analysis":
+            fonts = paragraph.xpath(
+                "./w:pPr/w:rPr/w:rFonts | ./w:r[w:t]/w:rPr/w:rFonts", namespaces=NS
+            )
+            for font in fonts:
+                font.set(W + "ascii", TITLE_FONT)
+                font.set(W + "hAnsi", TITLE_FONT)
+        elif "Batch Number:" in text:
             _replace_after_label(paragraph, "Batch Number:", batch.batch_number)
         elif "Production Date:" in text:
             if batch.production_date:

@@ -18,6 +18,7 @@ The reference DOCX is copied unchanged to `assets/templates/original_template.do
 - Rejects missing per-batch quantities when a multi-batch workbook only provides one shared total.
 - Extracts property names and UOMs dynamically; converts `Min`/`Max` to `≥`/`≤` and preserves ranges and explicit symbols.
 - Offers a review screen before generation, including editable product, subtitle, dates, quantity, container number, and measurements.
+- Displays a dash in the certificate for missing UOM, specification, or measurement values. The analysis table retains all four columns.
 - Produces individual DOCX and PDF download options, plus a ZIP of DOCX files for multiple certificates.
 - Converts the generated DOCX to PDF with LibreOffice so the approved Word template remains the source layout.
 - Keeps source references internally for each extracted measurement; those references are not added to certificates.
@@ -28,6 +29,7 @@ The reference DOCX is copied unchanged to `assets/templates/original_template.do
 - Python 3.11 or newer
 - Microsoft Word or another DOCX reader for opening output
 - LibreOffice for PDF downloads (Streamlit Community Cloud installs it from `packages.txt`)
+- The `FracturaND-Bold` font on the computer opening the DOCX or running LibreOffice for PDF export. The template references this font without embedding it, so the renderer may substitute another font if it is unavailable.
 
 ## Install and run on Windows
 
@@ -87,7 +89,7 @@ python scripts\inspect_template.py
 - **Missing product, quantity, or container:** Use a recognizable label such as `PRODUCT NAME`, `QUANTITY`, or `CONTAINER NO`. The application stops when a required value is unavailable rather than inventing it.
 - **Missing production/expiry dates:** Enter an available date in the review form as DD/MM/YYYY. Dates are optional; an omitted date line will not appear in the generated certificate.
 - **Multi-batch quantity:** Put each batch's own amount in its batch header (for example `BatchID (24MT)`). Shared totals are not divided across batches.
-- **Unexpected measurements:** Check that the analysis header row contains `ITEM` or `PROPERTY`, `SPECIFICATION`, and `BATCH NUMBER`; each batch column should contain its own measurement values.
+- **Unexpected measurements:** Check that the analysis header row contains `ITEM` or `PROPERTY` and `BATCH NUMBER`. Label the specification column `SPECIFICATION` when present. Each batch column should contain its own measurement values.
 - **Template error:** Restore `assets/templates/original_template.docx` from the project copy. The application expects the existing four-column analysis table and its `Container No.` row.
 - **Import error:** Activate `.venv` and run `pip install -r requirements.txt` again.
 - **Port in use:** Start with `streamlit run app.py --server.port 8502`.

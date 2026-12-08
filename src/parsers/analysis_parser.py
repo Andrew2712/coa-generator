@@ -12,9 +12,9 @@ def locate_analysis_table(ws):
         prop = next((col for key, col in vals.items() if key in {"item", "property", "parameter", "test item"}), None)
         spec = next((col for key, col in vals.items() if "specification" in key or key == "spec"), None)
         batch = next((col for key, col in vals.items() if "batch" in key), None)
-        if prop and spec and batch:
+        if prop and batch:
             return row, prop, spec, batch
-    raise WorkbookValidationError("Could not find an analysis header row. Expected property/item, specification, and batch number headings.")
+    raise WorkbookValidationError("Could not find an analysis header row. Expected property/item and batch number headings.")
 
 
 def extract_analysis(ws):
@@ -32,13 +32,11 @@ def extract_analysis(ws):
             continue
         if not prop_label:
             continue
-        spec_raw = ws.cell(row, spec_col).value
+        spec_raw = ws.cell(row, spec_col).value if spec_col is not None else None
         for col, number in batch_columns.items():
             measurement = ws.cell(row, col).value
             if measurement is None:
                 measurement = merged_values.get(ws.cell(row, col).coordinate)
-            if measurement is None or str(measurement).strip() == "":
-                raise WorkbookValidationError(f"Measurement is missing for {prop_label!r}, batch {number}, at {ws.cell(row, col).coordinate}.")
             display, uom = extract_uom(prop_label)
             record = {
                 "original_property_name": prop_label,
