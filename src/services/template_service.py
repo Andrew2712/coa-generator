@@ -17,6 +17,7 @@ NS = {
 W = "{%s}" % NS["w"]
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 TITLE_FONT = "FracturaND-Bold"
+TABLE_HEADER_SIZE = "18"  # Word stores font sizes in half-points.
 
 
 def _text_nodes(element):
@@ -144,6 +145,10 @@ def _fill_template_xml(document_root, batch: BatchData):
     container_index = next((i for i, row in enumerate(rows) if "Container No" in "".join(row.xpath(".//w:t/text()", namespaces=NS))), None)
     if container_index is None or container_index < 2:
         raise TemplateError("Could not find the existing Container No. row in the Word template.")
+    # The original 12-point headers wrap in LibreOffice. Keep the column widths
+    # and use one size that fits both long labels with the observed PDF fonts.
+    for size in rows[0].xpath("./w:tc/w:p//w:rPr/*[self::w:sz or self::w:szCs]", namespaces=NS):
+        size.set(W + "val", TABLE_HEADER_SIZE)
     first_data_row = 1
     existing_property_rows = rows[first_data_row:container_index]
     prototype = existing_property_rows[-1]
