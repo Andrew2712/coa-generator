@@ -19,8 +19,7 @@ The reference DOCX is copied unchanged to `assets/templates/original_template.do
 - Extracts property names and UOMs dynamically; converts `Min`/`Max` to `≥`/`≤` and preserves ranges and explicit symbols.
 - Offers a review screen before generation, including editable product, subtitle, dates, quantity, container number, and measurements.
 - Displays a dash in the certificate for missing UOM, specification, or measurement values. The analysis table retains all four columns.
-- Produces individual DOCX and PDF download options, plus a ZIP of DOCX files for multiple certificates.
-- Converts the generated DOCX to PDF with LibreOffice so the approved Word template remains the source layout.
+- Produces individual DOCX downloads and a ZIP of generated DOCX files.
 - Keeps source references internally for each extracted measurement; those references are not added to certificates.
 
 ## Requirements
@@ -28,8 +27,7 @@ The reference DOCX is copied unchanged to `assets/templates/original_template.do
 - Windows 10/11 (or another Python-capable platform)
 - Python 3.11 or newer
 - Microsoft Word or another DOCX reader for opening output
-- LibreOffice for PDF downloads (Streamlit Community Cloud installs it from `packages.txt`)
-- The `FracturaND-Bold` font on the computer opening the DOCX or running LibreOffice for PDF export. The template references this font without embedding it, so the renderer may substitute another font if it is unavailable.
+- The `FracturaND-Bold` font on the computer opening the DOCX. The template references this font without embedding it, so Word may substitute another font if it is unavailable.
 
 ## Install and run on Windows
 
@@ -64,19 +62,17 @@ If PowerShell blocks activation, use the venv executable directly:
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-The template is already installed at `assets/templates/original_template.docx`. Keep that file in place. Upload an `.xlsx`, review each extracted batch, then select **Generate certificates** and use the DOCX or PDF download buttons. The app keeps the workflow inside one main container; the download buttons are green.
+The template is already installed at `assets/templates/original_template.docx`. Keep that file in place. Upload an `.xlsx`, review each extracted batch, then select **Generate certificates** and use **Download DOCX** or **Download all as ZIP**.
 
-For PDF downloads on Windows, install LibreOffice and ensure `soffice.exe` is available on `PATH` (the app also checks the default `C:\Program Files\LibreOffice\program` location), then restart Streamlit. Streamlit Community Cloud installs LibreOffice from the root-level `packages.txt`; redeploy after adding or changing that file. DOCX downloads continue to work if LibreOffice is unavailable, and the PDF option reports the setup needed.
+## PDF conversion service
 
-For the Fractura title in a hosted Linux PDF, either install the font on the host or provide a licensed `FracturaND-Bold` `.ttf` or `.otf` through the app's private settings if its license allows server use. On Windows, copy the font bytes as Base64 to your clipboard with PowerShell:
+The Streamlit interface currently offers DOCX and ZIP downloads. The internal PDF conversion service requires LibreOffice and converts standalone equation dashes in older certificates to plain text before export. To configure Fractura for that service on a Linux host, install the font or provide a licensed `.ttf` or `.otf` through private settings. Copy the font bytes as Base64 with PowerShell:
 
 ```powershell
 [Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\path\to\FracturaND-Bold.otf')) | Set-Clipboard
 ```
 
-Add `COA_FRACTURA_FONT_BASE64 = "paste-the-base64-here"` as a top-level entry in **App settings → Secrets** on Streamlit Community Cloud, restart the app, and regenerate a PDF. The font is loaded into LibreOffice for the conversion. Check **Document Properties → Fonts** in the new PDF for Fractura. Keep the font file and Base64 value outside Git. For local Windows PDFs, install the font in Windows instead.
-
-The download section warns if the PDF title uses a substitute font. It also converts standalone equation dashes in older certificates to plain text before PDF export.
+Set `COA_FRACTURA_FONT_BASE64 = "paste-the-base64-here"` as a top-level configuration entry. Keep the font file and Base64 value outside Git. For local Windows conversions, install the font in Windows instead.
 
 ## Tests and sample output
 
@@ -103,7 +99,6 @@ python scripts\inspect_template.py
 - **Template error:** Restore `assets/templates/original_template.docx` from the project copy. The application expects the existing four-column analysis table and its `Container No.` row.
 - **Import error:** Activate `.venv` and run `pip install -r requirements.txt` again.
 - **Port in use:** Start with `streamlit run app.py --server.port 8502`.
-- **PDF option is unavailable:** Install LibreOffice locally and restart Streamlit. For Streamlit Community Cloud, confirm `packages.txt` is present at the repository root and redeploy.
 
 ## Privacy and limitations
 
