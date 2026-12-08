@@ -27,7 +27,7 @@ The reference DOCX is copied unchanged to `assets/templates/original_template.do
 - Windows 10/11 (or another Python-capable platform)
 - Python 3.11 or newer
 - Microsoft Word or another DOCX reader for opening output
-- The `FracturaND` font on the computer opening the DOCX for the certificate title and product subtitle. The font is not embedded, so Word may substitute another font if it is unavailable.
+- The `FracturaND-Bold` font on the computer opening the DOCX for the certificate title and product subtitle. The font is not embedded, so Word may substitute another font if it is unavailable.
 
 ## Install and run on Windows
 
@@ -69,7 +69,7 @@ The template is already installed at `assets/templates/original_template.docx`. 
 The Streamlit interface currently offers DOCX and ZIP downloads. The internal PDF conversion service requires LibreOffice and converts standalone equation dashes in older certificates to plain text before export. To configure Fractura for that service on a Linux host, install the font or provide a licensed `.ttf` or `.otf` through private settings. Copy the font bytes as Base64 with PowerShell:
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\path\to\FracturaND.otf')) | Set-Clipboard
+[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\path\to\FracturaND-Bold.otf')) | Set-Clipboard
 ```
 
 Set `COA_FRACTURA_FONT_BASE64 = "paste-the-base64-here"` as a top-level configuration entry. Keep the font file and Base64 value outside Git. For local Windows conversions, install the font in Windows instead.

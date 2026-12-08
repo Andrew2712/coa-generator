@@ -16,7 +16,7 @@ NS = {
 }
 W = "{%s}" % NS["w"]
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
-TITLE_FONT = "FracturaND"
+TITLE_FONT = "FracturaND-Bold"
 TABLE_HEADER_SIZE = "18"  # Word stores font sizes in half-points.
 
 
@@ -35,11 +35,6 @@ def _apply_title_font(paragraph):
     for font in fonts:
         font.set(W + "ascii", TITLE_FONT)
         font.set(W + "hAnsi", TITLE_FONT)
-    for bold in paragraph.xpath(
-        "./w:pPr/w:rPr/w:b | ./w:pPr/w:rPr/w:bCs | "
-        "./w:r[w:t]/w:rPr/w:b | ./w:r[w:t]/w:rPr/w:bCs", namespaces=NS
-    ):
-        bold.set(W + "val", "0")
 
 
 def _replace_phrase(paragraph, old, new):
