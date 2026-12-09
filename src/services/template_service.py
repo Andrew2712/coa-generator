@@ -16,7 +16,7 @@ NS = {
 }
 W = "{%s}" % NS["w"]
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
-TITLE_FONT = "FracturaND-Bold"
+TITLE_FONT = "Calibri"
 TABLE_HEADER_FONT = "Calibri Light"
 TABLE_HEADER_SIZE = "24"  # Word stores font sizes in half-points.
 MISSING_VALUE_DASH = "–"
@@ -186,7 +186,7 @@ def _fill_template_xml(document_root, batch: BatchData):
     for paragraph in paragraphs:
         text = _paragraph_text(paragraph)
         if text.strip() == "Certificate of Analysis":
-            _set_heading_font(paragraph, TITLE_FONT)
+            _set_heading_font(paragraph, TITLE_FONT, bold=True)
         elif "Batch Number:" in text:
             _replace_after_label(paragraph, "Batch Number:", batch.batch_number)
         elif "Production Date:" in text:
@@ -262,7 +262,7 @@ def _update_subtitle(document_xml: bytes, subtitle: str) -> bytes:
                 nodes[0].text = subtitle
                 for node in nodes[1:]:
                     node.text = ""
-                _set_heading_font(paragraph, TITLE_FONT)
+                _set_heading_font(paragraph, TITLE_FONT, bold=True)
             return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 

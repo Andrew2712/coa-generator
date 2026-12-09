@@ -10,4 +10,6 @@ def extract_uom(property_name: str) -> tuple[str, str]:
         match = re.search(pattern, text, re.I)
         if match:
             return text[:match.start()].strip(), re.sub(r"\s+", "", match.group(1))
+    if text.casefold() == "oil dispersion":
+        return text, "%"
     return text, ""

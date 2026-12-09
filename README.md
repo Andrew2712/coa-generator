@@ -16,7 +16,7 @@ The reference DOCX is copied unchanged to `assets/templates/original_template.do
 - Supports shared workbook metadata with multiple batch columns; a quantity suffix on each batch header (for example `7778031126 (24MT)`) sets that certificate's quantity even when the sheet also shows a shared shipment total.
 - If production or expiry dates are absent, the review form warns the user but still allows generation. Any date the user does not provide is omitted from the certificate. Dates are never guessed.
 - Rejects missing per-batch quantities when a multi-batch workbook only provides one shared total.
-- Extracts property names and UOMs dynamically; converts `Min`/`Max` to `≥`/`≤` and preserves ranges and explicit symbols.
+- Extracts property names and UOMs dynamically. Oil Dispersion defaults to `%` if the workbook omits its unit. Converts `Min`/`Max` to `≥`/`≤` and preserves ranges and explicit symbols.
 - Offers a review screen before generation, including editable product, subtitle, dates, quantity, container number, and measurements.
 - Displays an en dash (`–`) in the certificate for missing UOM, specification, or measurement values. The analysis table retains all four columns.
 - Produces individual DOCX downloads and a ZIP of generated DOCX files.
@@ -27,7 +27,7 @@ The reference DOCX is copied unchanged to `assets/templates/original_template.do
 - Windows 10/11 (or another Python-capable platform)
 - Python 3.11 or newer
 - Microsoft Word or another DOCX reader for opening output
-- The `FracturaND-Bold` font on the computer opening the DOCX for the certificate title and product subtitle. The font is not embedded, so Word may substitute another font if it is unavailable.
+- Calibri Bold for the certificate title and product subtitle, and Calibri Light Bold for the table headers. The company branding in the template references `FracturaND-Bold` without embedding it.
 
 ## Install and run on Windows
 
